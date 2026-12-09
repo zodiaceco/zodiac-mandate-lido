@@ -11,7 +11,7 @@
     "list": "zodiac mandate list"
   },
   "dependencies": {
-    "@zodiaceco/sdk": "file:../zodiac-os-sdk"
+    "@zodiaceco/sdk": "2.12.0"
   },
   "devDependencies": {
     "@types/node": "^22",
