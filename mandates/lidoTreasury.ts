@@ -32,15 +32,16 @@ export const lidoTreasury = mandate({
     staking: {
       label: "Staking",
       classes: {
-        // The DAO holds its ETH staked with Lido.
+        // The DAO holds its ETH staked with Lido, directly or through the
+        // Lido Earn ETH vault.
         lidoStakedEth: { label: "Lido staked ETH", planPercent: 30 },
       },
     },
     operations: {
       label: "Operations",
       classes: {
-        // Budgets not needed within the next months earn the Sky savings
-        // rate.
+        // Budgets not needed within the next months earn yield: the Sky
+        // savings rate, or the Lido Earn USD vault.
         savingsStables: { label: "Stablecoin savings", planPercent: 40 },
         // What is paid out soon: contributor budgets, grants, incentives.
         liquidStables: { label: "Liquid stablecoins", planPercent: 27 },
@@ -79,6 +80,14 @@ export const lidoTreasury = mandate({
       counterparty: "lido",
       ownProduct: true,
     },
+    {
+      // Lido Earn ETH vault share.
+      address: "0xBBFC8683C8fE8cF73777feDE7ab9574935fea0A4",
+      label: "earnETH",
+      class: "lidoStakedEth",
+      counterparty: "lido",
+      ownProduct: true,
+    },
 
     // Operations
     {
@@ -86,6 +95,14 @@ export const lidoTreasury = mandate({
       label: "sUSDS",
       class: "savingsStables",
       counterparty: "sky",
+    },
+    {
+      // Lido Earn USD vault share.
+      address: "0x4Ce1ac8F43E0E5BD7A346A98aF777bF8fbeA1981",
+      label: "earnUSD",
+      class: "savingsStables",
+      counterparty: "lido",
+      ownProduct: true,
     },
     {
       address: "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
