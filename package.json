@@ -16,6 +16,6 @@
     "typescript": "^5"
   },
   "dependencies": {
-    "@zodiaceco/sdk": "^2.12.0"
+    "@zodiaceco/sdk": "^2.13.0"
   }
 }
