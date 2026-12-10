@@ -5,7 +5,7 @@ import { mandate } from "@zodiaceco/sdk";
 // up through Easy Track.
 //
 // Plan, in percent of all seven vaults together:
-//   Staking 30 · Operations 69 · Governance 1
+//   Staking 30 · Operations 67 · Gas 2 · Governance 1
 // In December 2026 they held about 2.7M USD: 72% stablecoins (most of it
 // sUSDS), 28% staked ETH, and small amounts of ETH and LDO.
 export const lidoTreasury = mandate({
@@ -15,6 +15,8 @@ export const lidoTreasury = mandate({
   // Grants and budget payouts run from a few thousand USD to six figures:
   // screen from 25k USD.
   screeningThreshold: 25_000,
+  // Alert when a cap reaches 90% of its limit: a 15% cap from 13.5% on.
+  nearCapLimitPercent: 90,
   vaults: [
     // Holds the DAO's staked ETH and its Lido Earn shares.
     "DAO Asset Treasury Multisig",
@@ -45,6 +47,13 @@ export const lidoTreasury = mandate({
         savingsStables: { label: "Stablecoin savings", planPercent: 40 },
         // What is paid out soon: contributor budgets, grants, incentives.
         liquidStables: { label: "Liquid stablecoins", planPercent: 27 },
+      },
+    },
+    // Kept apart from Operations so that sleeve holds only US-dollar assets,
+    // which the stablecoin caps below are measured against.
+    gasReserve: {
+      label: "Gas",
+      classes: {
         // Gas for the Safes. Native ETH has no token address, so the
         // mandate counts WETH.
         gas: { label: "Gas", planPercent: 2 },
@@ -137,4 +146,73 @@ export const lidoTreasury = mandate({
       ownProduct: true,
     },
   ],
+  // Risk limits of the Active Treasury Management mandate (TM Vault Mandate
+  // v1.0, Annex: Risk Limits & Caps), and the treasury-wide limit from TMC-6:
+  // https://research.lido.fi/t/active-treasury-management-mandate/12238
+  // Lido products are exempt from every limit that exempts them in the
+  // Annex. The Annex measures "US-dollar-denominated holdings" (stablecoins,
+  // sUSDS, earnUSD); here that is the Operations sleeve.
+  caps: {
+    // L1: yield-bearing stablecoins together, at most 40% of the vault.
+    yieldStables: {
+      label: "Yield-bearing stablecoins (L1)",
+      classes: ["savingsStables"],
+      measuredAgainst: "vault",
+      maxPercent: 40,
+      exemptOwnProducts: true,
+    },
+    // L2 (on-chain lending, at most 25%) has no class yet: the mandate holds
+    // no lending positions. Add it with Lido Lend or another lending market.
+
+    // L3: any single major stablecoin, at most 35% of US-dollar holdings.
+    // No exemption.
+    perMajorStable: {
+      label: "Per major stablecoin (L3)",
+      classes: ["liquidStables"],
+      groupBy: "asset",
+      measuredAgainst: "operations",
+      maxPercent: 35,
+    },
+    // L4: any single yield-bearing stablecoin or RWA, at most 15% of
+    // US-dollar holdings.
+    perYieldStable: {
+      label: "Per yield-bearing stablecoin (L4)",
+      classes: ["savingsStables"],
+      groupBy: "asset",
+      measuredAgainst: "operations",
+      maxPercent: 15,
+      exemptOwnProducts: true,
+    },
+    // L5: any single liquid staking provider, at most 20% of the vault. Lido
+    // is exempt and is the only provider at launch.
+    perStakingProvider: {
+      label: "Per liquid staking provider (L5)",
+      classes: ["lidoStakedEth"],
+      groupBy: "counterparty",
+      measuredAgainst: "vault",
+      maxPercent: 20,
+      exemptOwnProducts: true,
+    },
+    // L6: any single protocol or counterparty, at most 25% of the vault.
+    // Holding a major stablecoin creates no issuer exposure, so liquid
+    // stables and gas are left out; sUSDS counts toward Sky.
+    perCounterparty: {
+      label: "Per protocol or counterparty (L6)",
+      classes: ["lidoStakedEth", "savingsStables", "lidoGovernance"],
+      groupBy: "counterparty",
+      measuredAgainst: "vault",
+      maxPercent: 25,
+      exemptOwnProducts: true,
+    },
+    // TMC-6: sUSDS and tokenised money-market funds together, at most 15% of
+    // liquid treasury assets. The mandate's value includes its LDO, which
+    // the limit leaves out.
+    savingsAndMmf: {
+      label: "sUSDS and tokenised MMFs (TMC-6)",
+      classes: ["savingsStables"],
+      measuredAgainst: "vault",
+      maxPercent: 15,
+      exemptOwnProducts: true,
+    },
+  },
 });
