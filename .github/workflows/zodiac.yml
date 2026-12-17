@@ -22,7 +22,7 @@ concurrency:
   group: zodiac-push-${{ github.ref }}
 
 env:
-  ZODIAC_API_URL: "https://staging.zodiac.eco/api/v1"
+  ZODIAC_API_URL: "https://app.zodiac.eco/api/v1"
 
 jobs:
   push:
